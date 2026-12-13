@@ -1,4 +1,3 @@
-```html
 <!DOCTYPE html>
 <html lang="fi">
 <head>
@@ -14,6 +13,7 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="theme-color" content="#0f172a">
     <link id="app-icon-svg" rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%230f172a'/%3E%3Crect x='36' y='36' width='440' height='440' rx='88' fill='%231e293b' stroke='%23f59e0b' stroke-width='16'/%3E%3Cpath d='M160 144h192M160 224h192M160 304h128' stroke='%23f59e0b' stroke-width='28' stroke-linecap='round'/%3E%3Ccircle cx='356' cy='348' r='56' fill='%2310b981'/%3E%3Cpath d='M332 348l16 16 34-34' fill='none' stroke='%23ffffff' stroke-width='18' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+    <link id="png-icon-192" rel="icon" type="image/png" sizes="192x192" href="">
     <link id="apple-touch-icon-link" rel="apple-touch-icon" sizes="180x180" href="">
     <link id="pwa-manifest-link" rel="manifest" href="">
 
@@ -723,7 +723,7 @@
                 <div class="rounded-xl bg-slate-50 border border-slate-200 p-3 space-y-1">
                     <div class="font-bold text-slate-900">Android (Chrome)</div>
                     <p>1. Napauta selaimen oikean yläkulman valikkoa (<span class="font-bold">⋮</span>).</p>
-                    <p>2. Valitse <span class="font-bold">Lisää aloitusnäyttöön</span> tai <span class="font-bold">Asenna sovellus</span>.</p>
+                    <p>2. Valitse <span class="font-bold">Lisää aloitusnäyttöön</span> → <span class="font-bold">Asenna</span> tai <span class="font-bold">Luo pikakuvake</span>.</p>
                     <p>3. Vahvista <span class="font-bold">Lisää</span> – kuvake ilmestyy etusivulle.</p>
                 </div>
 
@@ -1638,7 +1638,6 @@
         function parseCutInputValues(rawStr) {
             const s = String(rawStr || '').trim();
             if (!s) return [];
-            // Pilkku toimii desimaalierottimena; useamman mitan voi erottaa +-merkillä, välilyönnillä tai puolipisteellä
             const normalized = s.replace(/,\s+/g, ' ').replace(/,/g, '.');
             const parts = normalized.split(/[\s+;]+/).filter(Boolean);
             const vals = [];
@@ -2029,7 +2028,6 @@
                 lines.push('');
                 lines.push('Ei merkintöjä valitulla aikavälillä.');
             } else {
-                // Ryhmitellään päivittäin (jos samalle päivälle on tehty useampi kirjaus)
                 const byDate = new Map();
                 filtered.forEach((e) => {
                     if (!byDate.has(e.date)) byDate.set(e.date, []);
@@ -2206,7 +2204,6 @@
 
             document.getElementById('pdf-page-indicator').textContent = `${pageNum}/${pdfDoc.numPages}`;
 
-            // Luetaan tekstikerros koordinaatteineen
             const textContent = await page.getTextContent();
             analyzePdfPageText(textContent, vp1);
 
@@ -2261,7 +2258,6 @@
                 pts.push({ str, x, y, w, h });
             });
 
-            // Järjestetään riveittäin y:n ja x:n mukaan ja yhdistetään lähellä olevat palat
             pts.sort((a, b) => (Math.abs(a.y - b.y) < Math.max(a.h, b.h) * 0.45 ? a.x - b.x : a.y - b.y));
             const merged = [];
             for (const p of pts) {
@@ -2283,14 +2279,10 @@
         }
 
         function extractGridLineName(str) {
-            // Etsii "GRID I/16-21", "GRIF F/ 14-16", "GRID H/ 21-22", "GRID 21/F-I" jne.
-            // Leikkaa pois '/'-merkin ja kaiken sen jälkeen
             const m = str.match(/\bGRI[DF]\s+([^\s/]+(?:\s+[^\s/]+)?)/i);
             if (!m) return null;
             let raw = m[1].split('/')[0].trim();
-            // Poista perään jääneet välit tai erikoismerkit
             raw = raw.replace(/[,:;()]+$/g, '').trim();
-            // Jos mukana on esim. "HL 21-22" tai "I 16-21", otetaan vain linjan tunnus ennen väliviivaväliä
             const parts = raw.split(/\s+/);
             if (parts.length > 1 && /\d+-\d+|[A-Z]-[A-Z]/i.test(parts[1])) {
                 raw = parts[0];
@@ -2303,7 +2295,6 @@
             const H = vp.height;
             const items = mergeNearbyTextItems(textContent.items || [], vp);
 
-            // 1) Etsi kaikki GRID/GRIF-otsikot sivulta
             const gridHeaders = [];
             items.forEach((it) => {
                 if (/\bGRI[DF]\b/i.test(it.str)) {
@@ -2319,7 +2310,6 @@
                 }
             });
 
-            // 2) Tarkistetaan onko sivulla L = XXXX -tyyppisiä elementtimerkintöjä (uudet monilinjakartat)
             const lengthMatches = [];
             items.forEach((it) => {
                 const m = it.str.match(/\bL\s*=\s*(\d{3,5})\b/i);
@@ -2345,7 +2335,6 @@
                 analyzeRuukkiTableDiagram(items, gridHeaders, W, H);
             }
 
-            // Päivitä oletuslinja ja tilastobadge
             const lineInput = document.getElementById('pdf-manual-line');
             if (lineInput) {
                 lineInput.value = pdfDetectedLine || '';
@@ -2359,7 +2348,6 @@
         }
 
         function analyzeMultiLineLengthDiagram(items, gridHeaders, lengthMatches, W, H) {
-            // Etsi myös H = XXXX -merkinnät (kavennetut elementit) läheltä L = XXXX -merkintöjä
             const heightItems = items
                 .map((it) => {
                     const m = it.str.match(/\bH\s*=\s*(\d{2,4})\b/i);
@@ -2367,7 +2355,6 @@
                 })
                 .filter(Boolean);
 
-            // Etsi kaikki mahdolliset akselikuplat (1-2 merkkiä: numerot 1-40 tai yksittäiset isot kirjaimet A-Z)
             const axisCandidates = items.filter((it) => {
                 const s = it.str.trim();
                 return /^(?:[A-Z]|[1-9]|[1-3][0-9]|40)$/.test(s);
@@ -2378,20 +2365,16 @@
                 h: it.h
             }));
 
-            // Klusteroidaan L= -merkinnät seinäalueiksi (jos samassa seinässä, x- ja y-etäisyys kohtuullinen)
-            // Määritetään ensin jokaiselle L= -merkinnälle lähin yläpuolella oleva GRID-otsikko
             const headerGroups = gridHeaders.length > 0
                 ? gridHeaders.map((gh, idx) => ({ ...gh, id: idx, members: [] }))
                 : [{ id: 0, line: '', x: W / 2, y: 0, members: [] }];
 
-            // Liitetään jokainen L= -merkintä sopivimpaan GRID-otsikkoon (otsikko yläpuolella, lähin vaakasuoraan + kohtuullinen pysty)
             lengthMatches.forEach((lm) => {
                 let bestGroup = headerGroups[0];
                 let bestScore = Infinity;
                 headerGroups.forEach((g) => {
                     const dy = lm.cy - g.y;
                     const dx = Math.abs(lm.cx - g.x);
-                    // Otsikon pitäisi pääosin olla elementin yläpuolella
                     const verticalPenalty = dy < -H * 0.03 ? 100000 + Math.abs(dy) * 5 : dy * 1.15;
                     const score = dx * 1.6 + verticalPenalty;
                     if (score < bestScore) {
@@ -2411,7 +2394,6 @@
             headerGroups.forEach((grp) => {
                 if (grp.members.length === 0) return;
 
-                // Lasketaan seinän elementtialueen rajat (suodatetaan kauas ulos piirretyt viitteet mediaanin avulla)
                 const xs = grp.members.map((m) => m.cx).sort((a, b) => a - b);
                 const ys = grp.members.map((m) => m.cy).sort((a, b) => a - b);
                 const minY = ys[0];
@@ -2419,7 +2401,6 @@
                 const minX = xs[0];
                 const maxX = xs[xs.length - 1];
 
-                // Etsitään tämän seinän pystyakseleiden kuplat (hieman seinän ylä- tai alapuolella)
                 const wallAxesRaw = axisCandidates.filter((ax) => {
                     const inX = ax.cx >= minX - W * 0.07 && ax.cx <= maxX + W * 0.07;
                     const nearTop = ax.cy >= grp.y - H * 0.02 && ax.cy <= minY + H * 0.03;
@@ -2427,13 +2408,11 @@
                     return inX && (nearTop || nearBottom);
                 });
 
-                // Yhdistetään samaa x-linjaa olevat ylä- ja alakuplat yhdeksi pystyakseliksi
                 wallAxesRaw.sort((a, b) => a.cx - b.cx);
                 const wallAxes = [];
                 wallAxesRaw.forEach((ax) => {
                     const prev = wallAxes[wallAxes.length - 1];
                     if (prev && Math.abs(prev.cx - ax.cx) < W * 0.012) {
-                        // Jos sama merkki, pidetään keskiarvo
                         if (prev.label === ax.label) {
                             prev.cx = (prev.cx + ax.cx) / 2;
                         }
@@ -2442,7 +2421,6 @@
                     wallAxes.push({ ...ax });
                 });
 
-                // Arvioidaan tyypillinen elementin korkeus rivien y-välistä tässä seinässä
                 const uniqueRows = [];
                 ys.forEach((y) => {
                     if (uniqueRows.length === 0 || Math.abs(y - uniqueRows[uniqueRows.length - 1]) > 5) {
@@ -2459,7 +2437,6 @@
                     ? rowDiffs[Math.floor(rowDiffs.length / 2)]
                     : Math.max(12, grp.members[0].h * 2.6);
 
-                // Arvioidaan tyypillinen 6000 mm välin leveys akseleista (skaalakerroin mm -> px)
                 const axisGaps = [];
                 for (let i = 1; i < wallAxes.length; i++) {
                     const gap = wallAxes[i].cx - wallAxes[i - 1].cx;
@@ -2470,14 +2447,10 @@
                     ? axisGaps[Math.floor(axisGaps.length / 2)]
                     : Math.max(24, typicalRowH * 3.8);
 
-                // Arvioitu px / mm -suhde
                 const pxPerMm = typicalSpanW / 6000;
-
-                // Ryhmitellään jäsenet riveittäin oviaukkojen sivuilla olevien rinnakkaisten elementtien erotteluun
                 const sortedMembers = [...grp.members].sort((a, b) => a.cy - b.cy || a.cx - b.cx);
 
                 sortedMembers.forEach((lm) => {
-                    // Tarkista löytyykö H = ... heti L = ... alapuolelta/vierestä
                     let nearH = null;
                     let bestHDist = Infinity;
                     heightItems.forEach((hi) => {
@@ -2494,7 +2467,6 @@
 
                     const sizeLabel = nearH ? `L=${lm.lenVal} H=${nearH}` : `L=${lm.lenVal}`;
 
-                    // Määritetään väli (akseliväli)
                     let moduleSpan = '';
                     let isOutsideWall = false;
                     let leftBound = lm.cx - (lm.lenVal * pxPerMm) / 2;
@@ -2502,15 +2474,12 @@
 
                     if (wallAxes.length >= 2) {
                         if (lm.cx < wallAxes[0].cx - typicalSpanW * 0.15) {
-                            // Seinän vasemmalla ulkopuolella oleva viitemerkintä -> liitetään reunaväliin
                             isOutsideWall = true;
                             moduleSpan = `${wallAxes[0].label}-${wallAxes[1].label}`;
                         } else if (lm.cx > wallAxes[wallAxes.length - 1].cx + typicalSpanW * 0.15) {
-                            // Seinän oikealla ulkopuolella oleva viitemerkintä -> liitetään oikeaan reunaväliin
                             isOutsideWall = true;
                             moduleSpan = `${wallAxes[wallAxes.length - 2].label}-${wallAxes[wallAxes.length - 1].label}`;
                         } else {
-                            // Etsi mikä akseliväli sisältää x-koordinaatin
                             let foundSpan = false;
                             for (let i = 0; i < wallAxes.length - 1; i++) {
                                 if (lm.cx >= wallAxes[i].cx - 3 && lm.cx <= wallAxes[i + 1].cx + 3) {
@@ -2527,10 +2496,6 @@
                         }
                     }
 
-                    // Lasketaan klikattava laatikko:
-                    // Jos seinän ulkopuolella -> laatikko suoraan tekstin päälle
-                    // Jos samassa välissä ja samalla rivillä on useampi elementti (esim. oviaukon molemmin puolin),
-                    // tehdään pituuteen suhteutettu erillinen laatikko tekstin ympärille eikä koko akselivälin levyistä!
                     let boxX, boxY, boxW, boxH;
 
                     if (isOutsideWall) {
@@ -2539,7 +2504,6 @@
                         boxX = lm.cx - boxW / 2;
                         boxY = lm.cy - boxH / 2;
                     } else {
-                        // Tarkistetaan onko samalla rivillä ja samassa välissä naapurielementtejä
                         const sameRowInSpan = sortedMembers.filter((other) => {
                             if (other === lm) return false;
                             const sameRow = Math.abs(other.cy - lm.cy) < typicalRowH * 0.65;
@@ -2551,9 +2515,7 @@
                         const estLenPx = Math.max(lm.w + 8, lm.lenVal * pxPerMm * 0.92);
 
                         if (sameRowInSpan.length > 0 || lm.lenVal < 3600) {
-                            // Oviaukon vieressä tai lyhyt elementti -> oma erillinen laatikko elementin pituuden mukaan
                             boxW = Math.min(spanWidthPx * 0.48, Math.max(lm.w + 8, estLenPx));
-                            // Varmistetaan ettei mene naapurin päälle
                             sameRowInSpan.forEach((nb) => {
                                 const dist = Math.abs(nb.cx - lm.cx);
                                 if (dist > 4) {
@@ -2563,7 +2525,6 @@
                             boxW = Math.max(14, boxW);
                             boxX = lm.cx - boxW / 2;
                         } else {
-                            // Normaali täysleveä elementti välissä
                             boxW = Math.max(16, spanWidthPx * 0.90);
                             boxX = leftBound + (spanWidthPx - boxW) / 2;
                         }
@@ -2588,7 +2549,6 @@
         }
 
         function analyzeRuukkiTableDiagram(items, gridHeaders, W, H) {
-            // 1) Tunnista linja (GRID-otsikko tai "Mod. 22")
             if (gridHeaders.length > 0) {
                 pdfDetectedLine = gridHeaders[0].line;
             } else {
@@ -2601,11 +2561,9 @@
                 }
             }
 
-            // 2) Lue elementtiluettelosta koodi -> mitta (esim. P-4 -> 5980x1200)
             const codeToSize = {};
             const codeRegex = /\b([A-Z]{1,2}-\d{1,3})\b/;
 
-            // Ryhmittele rivit y-koordinaatin mukaan taulukon lukuun
             const tableRows = [];
             items.forEach((it) => {
                 let row = tableRows.find((r) => Math.abs(r.y - it.y) < 6);
@@ -2621,7 +2579,6 @@
                 const cm = lineText.match(codeRegex);
                 if (!cm) return;
                 const code = cm[1];
-                // Etsi riviltä pituus (300..15000) ja korkeus (esim. 1000/1200)
                 const nums = (lineText.match(/\b\d{3,5}\b/g) || []).map(Number);
                 const len = nums.find((n) => n >= 300 && n <= 15000 && n !== 1200 && n !== 1000) || nums[0];
                 const height = nums.find((n) => n === 1200 || n === 1000 || n === 1100 || n === 600) || defaultElementHeightMm;
@@ -2633,13 +2590,11 @@
             const knownCodes = Object.keys(codeToSize);
             if (knownCodes.length === 0) return;
 
-            // 3) Etsi yläreunan modulilinjat (yksittäiset kirjaimet/numerot yläosassa)
             const topAxes = items
                 .filter((it) => it.y < H * 0.25 && /^(?:[A-Z]|[1-9]|[1-3][0-9])$/.test(it.str.trim()))
                 .map((it) => ({ label: it.str.trim(), cx: it.x + it.w / 2, cy: it.y }))
                 .sort((a, b) => a.cx - b.cx);
 
-            // Suodata vain yhtenäinen yläakselirivi
             let axisRow = [];
             topAxes.forEach((ax) => {
                 const sameRow = topAxes.filter((o) => Math.abs(o.cy - ax.cy) < 12);
@@ -2647,14 +2602,12 @@
             });
             axisRow.sort((a, b) => a.cx - b.cx);
 
-            // 4) Etsi kaaviosta (yläosa, ennen taulukkoa) kaikki koodiesiintymät
             const diagramItems = items.filter((it) => {
                 if (it.y > H * 0.68) return false;
                 const m = it.str.match(codeRegex);
                 return m && codeToSize[m[1]];
             });
 
-            // Rivikorkeus arvio
             const ys = diagramItems.map((i) => i.y).sort((a, b) => a - b);
             const rowDiffs = [];
             for (let i = 1; i < ys.length; i++) {
@@ -2666,7 +2619,7 @@
 
             diagramItems.forEach((it, idx) => {
                 const code = it.str.match(codeRegex)[1];
-                const sizeLabel = codeToSize[code]; // Pelkkä mitta ilman koodia!
+                const sizeLabel = codeToSize[code];
                 const cx = it.x + it.w / 2;
                 const cy = it.y - it.h / 2;
 
@@ -2830,7 +2783,6 @@
             const { grouped } = buildGroupedPdfSelection();
             const movedCount = pdfSelectedToday.size;
 
-            // Tarkistetaan onko lomakkeessa vain yksi tyhjä oletusväli -> korvataan se
             const existingGroups = collectFormElementGroups();
             const container = document.getElementById('module-groups-container');
             if (existingGroups.length === 0 && container) {
@@ -2842,7 +2794,6 @@
                 addModuleGroup(loc, items);
             });
 
-            // Merkitään siirretyt elementit aiemmin asennetuiksi (sininen)
             pdfSelectedToday.forEach((id) => pdfInstalledPrev.add(id));
             if (pdfFileKey) {
                 pdfInstalledHistoryByFile[pdfFileKey] = Array.from(pdfInstalledPrev);
@@ -2863,9 +2814,63 @@
         // ==========================================
         let deferredInstallPrompt = null;
 
+        function drawAppIconDataUrl(size) {
+            const c = document.createElement('canvas');
+            c.width = size;
+            c.height = size;
+            const ctx = c.getContext('2d');
+            if (!ctx) return '';
+
+            const s = size / 512;
+            ctx.fillStyle = '#0f172a';
+            ctx.fillRect(0, 0, size, size);
+
+            ctx.fillStyle = '#1e293b';
+            ctx.strokeStyle = '#f59e0b';
+            ctx.lineWidth = 16 * s;
+            const x = 36 * s, y = 36 * s, w = 440 * s, h = 440 * s, r = 88 * s;
+            ctx.beginPath();
+            ctx.moveTo(x + r, y);
+            ctx.lineTo(x + w - r, y);
+            ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+            ctx.lineTo(x + w, y + h - r);
+            ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+            ctx.lineTo(x + r, y + h);
+            ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+            ctx.lineTo(x, y + r);
+            ctx.quadraticCurveTo(x, y, x + r, y);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+
+            ctx.strokeStyle = '#f59e0b';
+            ctx.lineWidth = 28 * s;
+            ctx.lineCap = 'round';
+            ctx.beginPath();
+            ctx.moveTo(150 * s, 152 * s); ctx.lineTo(362 * s, 152 * s);
+            ctx.moveTo(150 * s, 232 * s); ctx.lineTo(362 * s, 232 * s);
+            ctx.moveTo(150 * s, 312 * s); ctx.lineTo(286 * s, 312 * s);
+            ctx.stroke();
+
+            ctx.fillStyle = '#10b981';
+            ctx.beginPath();
+            ctx.arc(356 * s, 348 * s, 60 * s, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.strokeStyle = '#ffffff';
+            ctx.lineWidth = 20 * s;
+            ctx.lineJoin = 'round';
+            ctx.beginPath();
+            ctx.moveTo(328 * s, 348 * s);
+            ctx.lineTo(347 * s, 368 * s);
+            ctx.lineTo(386 * s, 328 * s);
+            ctx.stroke();
+
+            return c.toDataURL('image/png');
+        }
+
         function setupAppHomeScreenSupport() {
             try {
-                // Kuunnellaan selaimen natiivia asennuskehotetta (Android Chrome / Edge)
                 window.addEventListener('beforeinstallprompt', (e) => {
                     e.preventDefault();
                     deferredInstallPrompt = e;
@@ -2880,67 +2885,35 @@
                     showToast('Sovellus lisätty etusivulle!');
                 });
 
-                // Piirretään terävä 180x180 PNG-sovellusikoni etusivua varten
-                const iconCanvas = document.createElement('canvas');
-                iconCanvas.width = 180;
-                iconCanvas.height = 180;
-                const ctx = iconCanvas.getContext('2d');
-                if (ctx) {
-                    ctx.fillStyle = '#0f172a';
-                    ctx.fillRect(0, 0, 180, 180);
+                const icon192 = drawAppIconDataUrl(192);
+                const icon512 = drawAppIconDataUrl(512);
 
-                    ctx.fillStyle = '#1e293b';
-                    ctx.strokeStyle = '#f59e0b';
-                    ctx.lineWidth = 6;
-                    ctx.beginPath();
-                    ctx.roundRect(14, 14, 152, 152, 32);
-                    ctx.fill();
-                    ctx.stroke();
+                const pngLink = document.getElementById('png-icon-192');
+                if (pngLink && icon192) pngLink.href = icon192;
 
-                    ctx.strokeStyle = '#f59e0b';
-                    ctx.lineWidth = 10;
-                    ctx.lineCap = 'round';
-                    ctx.beginPath();
-                    ctx.moveTo(52, 54); ctx.lineTo(128, 54);
-                    ctx.moveTo(52, 82); ctx.lineTo(128, 82);
-                    ctx.moveTo(52, 110); ctx.lineTo(100, 110);
-                    ctx.stroke();
+                const appleLink = document.getElementById('apple-touch-icon-link');
+                if (appleLink && icon192) appleLink.href = icon192;
 
-                    ctx.fillStyle = '#10b981';
-                    ctx.beginPath();
-                    ctx.arc(124, 122, 22, 0, Math.PI * 2);
-                    ctx.fill();
+                const pageUrl = window.location.href.split('#')[0];
+                const scopeUrl = pageUrl.replace(/[^/]*$/, '');
+                const manifestData = {
+                    id: pageUrl,
+                    name: `Roope ${siteName} päiväkirja`,
+                    short_name: 'Päiväkirja',
+                    start_url: pageUrl,
+                    scope: scopeUrl,
+                    display: 'standalone',
+                    background_color: '#0f172a',
+                    theme_color: '#0f172a',
+                    icons: [
+                        { src: icon192, sizes: '192x192', type: 'image/png', purpose: 'any maskable' },
+                        { src: icon512, sizes: '512x512', type: 'image/png', purpose: 'any maskable' }
+                    ]
+                };
 
-                    ctx.strokeStyle = '#ffffff';
-                    ctx.lineWidth = 7;
-                    ctx.lineJoin = 'round';
-                    ctx.beginPath();
-                    ctx.moveTo(114, 122);
-                    ctx.lineTo(121, 129);
-                    ctx.lineTo(135, 115);
-                    ctx.stroke();
-
-                    iconCanvas.toBlob((blob) => {
-                        if (!blob) return;
-                        const iconUrl = URL.createObjectURL(blob);
-                        const appleLink = document.getElementById('apple-touch-icon-link');
-                        if (appleLink) appleLink.href = iconUrl;
-
-                        const manifestData = {
-                            name: `Roope ${siteName} päiväkirja`,
-                            short_name: 'Päiväkirja',
-                            start_url: '.',
-                            display: 'standalone',
-                            background_color: '#0f172a',
-                            theme_color: '#0f172a',
-                            icons: [
-                                { src: iconUrl, sizes: '180x180', type: 'image/png', purpose: 'any maskable' }
-                            ]
-                        };
-                        const manifestBlob = new Blob([JSON.stringify(manifestData)], { type: 'application/manifest+json' });
-                        const manifestLink = document.getElementById('pwa-manifest-link');
-                        if (manifestLink) manifestLink.href = URL.createObjectURL(manifestBlob);
-                    }, 'image/png');
+                const manifestLink = document.getElementById('pwa-manifest-link');
+                if (manifestLink) {
+                    manifestLink.href = 'data:application/manifest+json;charset=utf-8,' + encodeURIComponent(JSON.stringify(manifestData));
                 }
             } catch (err) {
                 console.warn('Etusivu-ikonin alustus ohitettiin:', err);
@@ -2993,4 +2966,3 @@
     </script>
 </body>
 </html>
-```
