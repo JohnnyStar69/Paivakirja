@@ -1,3 +1,4 @@
+```html
 <!DOCTYPE html>
 <html lang="fi">
 <head>
@@ -233,6 +234,7 @@
                                 </button>
                             </div>
                             <input type="text" id="entry-crew" value="Roope" placeholder="Esim. Roope, Mikko" required
+                                oninput="handleCrewInput()"
                                 class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-2.5 text-sm font-medium text-slate-900 focus:bg-white focus:border-brand-500 focus:ring-2 focus:ring-brand-200 outline-none transition">
                         </div>
                     </div>
@@ -259,11 +261,11 @@
                         </div>
                     </div>
 
-                    <!-- Dynaamiset väli-ryhmät -->
+                    <!-- Välikorttien säiliö -->
                     <div id="module-groups-container" class="space-y-3"></div>
 
                     <button type="button" onclick="addModuleGroup()"
-                        class="w-full py-2.5 px-4 rounded-xl border-2 border-dashed border-slate-300 hover:border-brand-500 hover:bg-brand-50/50 text-slate-700 hover:text-brand-700 text-sm font-semibold transition flex items-center justify-center gap-1.5">
+                        class="w-full py-2.5 px-4 rounded-xl border-2 border-dashed border-slate-300 hover:border-brand-500 hover:bg-brand-50/40 text-slate-700 hover:text-brand-800 text-xs sm:text-sm font-bold transition flex items-center justify-center gap-1.5">
                         <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
                         </svg>
@@ -271,52 +273,94 @@
                     </button>
                 </div>
 
-                <!-- Sahausmäärä (m) & Venttatunnit selitteineen -->
-                <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-5 space-y-4">
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 items-start">
-                        <!-- Sahausmäärä (useampi mitta, lasketaan yhteen metreiksi) -->
-                        <div class="space-y-2">
-                            <div class="flex items-center justify-between gap-2">
-                                <label for="entry-cut-input" class="block text-xs font-bold uppercase tracking-wider text-slate-500">Sahausmäärä (m)</label>
-                                <span id="cuts-total-badge" class="px-2 py-0.5 rounded-lg bg-slate-100 text-slate-700 text-xs font-bold">
-                                    Yht. 0 m
-                                </span>
-                            </div>
-                            <div class="flex items-center gap-2">
-                                <div class="relative flex-1 min-w-0">
-                                    <input type="text" id="entry-cut-input" inputmode="decimal" placeholder="Esim. 1,2 tai 2,4 + 1,5"
-                                        onkeydown="handleCutInputKeydown(event)" oninput="updateCutsTotalPreview()"
-                                        class="w-full rounded-xl border border-slate-300 bg-slate-50 pl-3.5 pr-9 py-2.5 text-sm font-semibold text-slate-900 focus:bg-white focus:border-brand-500 focus:ring-2 focus:ring-brand-200 outline-none transition">
-                                    <span class="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-500">m</span>
-                                </div>
-                                <button type="button" onclick="addCutMeasurement()"
-                                    class="px-3.5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 active:scale-95 text-white text-xs sm:text-sm font-bold transition shrink-0">
-                                    + Lisää
-                                </button>
-                            </div>
-                            <div id="cuts-list-container" class="hidden flex flex-wrap gap-1.5 pt-0.5"></div>
+                <!-- Sahausmäärä (m), Lisätyöt, Venttatunnit & Muut työt -->
+                <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-5 space-y-5">
+                    <!-- Sahausmäärä (useampi mitta, lasketaan yhteen metreiksi) -->
+                    <div class="space-y-2">
+                        <div class="flex items-center justify-between gap-2">
+                            <label for="entry-cut-input" class="block text-xs font-bold uppercase tracking-wider text-slate-500">Sahausmäärä (m)</label>
+                            <span id="cuts-total-badge" class="px-2 py-0.5 rounded-lg bg-slate-100 text-slate-700 text-xs font-bold">
+                                Yht. 0 m
+                            </span>
                         </div>
-
-                        <!-- Venttatunnit -->
-                        <div>
-                            <label for="entry-wait-hours" class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">Venttatunnit (h)</label>
-                            <div class="relative">
-                                <input type="number" id="entry-wait-hours" min="0" step="0.25" inputmode="decimal" placeholder="0"
-                                    class="w-full rounded-xl border border-slate-300 bg-slate-50 pl-3.5 pr-10 py-2.5 text-sm font-semibold text-slate-900 focus:bg-white focus:border-brand-500 focus:ring-2 focus:ring-brand-200 outline-none transition">
-                                <span class="absolute right-3.5 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-500">h</span>
+                        <div class="flex items-center gap-2">
+                            <div class="relative flex-1 min-w-0">
+                                <input type="text" id="entry-cut-input" inputmode="decimal" placeholder="Esim. 1,2 tai 2,4 + 1,5"
+                                    onkeydown="handleCutInputKeydown(event)" oninput="updateCutsTotalPreview()"
+                                    class="w-full rounded-xl border border-slate-300 bg-slate-50 pl-3.5 pr-9 py-2.5 text-sm font-semibold text-slate-900 focus:bg-white focus:border-brand-500 focus:ring-2 focus:ring-brand-200 outline-none transition">
+                                <span class="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-500">m</span>
                             </div>
+                            <button type="button" onclick="addCutMeasurement()"
+                                class="px-3.5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 active:scale-95 text-white text-xs sm:text-sm font-bold transition shrink-0">
+                                + Lisää
+                            </button>
+                        </div>
+                        <div id="cuts-list-container" class="hidden flex flex-wrap gap-1.5 pt-0.5"></div>
+                    </div>
+
+                    <!-- Lisätyöt (tunnit × henkilömäärä + oma selite) -->
+                    <div class="pt-4 border-t border-slate-100 space-y-2.5">
+                        <div class="flex items-center justify-between gap-2">
+                            <label for="entry-extra-hours" class="block text-xs font-bold uppercase tracking-wider text-blue-700">Lisätyöt</label>
+                            <span id="extra-total-badge" class="px-2 py-0.5 rounded-lg bg-slate-100 text-slate-700 text-xs font-bold">
+                                Yht. 0 h
+                            </span>
+                        </div>
+                        <div class="grid grid-cols-12 gap-2 items-center">
+                            <div class="col-span-7 relative">
+                                <input type="number" id="entry-extra-hours" min="0" step="0.25" inputmode="decimal" placeholder="Tunnit (esim. 2)"
+                                    oninput="updateExtraTotalPreview()"
+                                    class="w-full rounded-xl border border-slate-300 bg-slate-50 pl-3.5 pr-9 py-2.5 text-sm font-semibold text-slate-900 focus:bg-white focus:border-blue-500 focus:ring-2 focus:ring-blue-100 outline-none transition">
+                                <span class="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-500">h</span>
+                            </div>
+                            <div class="col-span-5 relative">
+                                <span class="absolute left-3 top-1/2 -translate-y-1/2 text-sm font-extrabold text-blue-600 select-none">×</span>
+                                <input type="number" id="entry-extra-people" min="1" step="1" inputmode="numeric" value="1"
+                                    oninput="handleExtraPeopleInput()" title="Montako henkilöä koskee (oletus työryhmän koko)"
+                                    class="w-full rounded-xl border border-blue-200 bg-blue-50/50 pl-7 pr-9 py-2.5 text-sm font-bold text-slate-900 focus:bg-white focus:border-blue-500 focus:ring-2 focus:ring-blue-100 outline-none transition">
+                                <span class="absolute right-2.5 top-1/2 -translate-y-1/2 text-[11px] font-bold text-slate-500">hlö</span>
+                            </div>
+                        </div>
+                        <div>
+                            <label for="entry-extra-reason" class="block text-[11px] font-bold uppercase tracking-wider text-blue-700 mb-1">Lisätöiden selite</label>
+                            <textarea id="entry-extra-reason" rows="2" placeholder="Mitä lisätöitä tehtiin (esim. lisäkannakointi, purkutyö, muutostyö)..."
+                                class="w-full rounded-xl border border-blue-200 bg-blue-50/40 px-3.5 py-2.5 text-sm text-slate-900 focus:bg-white focus:border-blue-400 focus:ring-2 focus:ring-blue-100 outline-none transition resize-y"></textarea>
                         </div>
                     </div>
 
-                    <!-- Venttatuntien oma selite -->
-                    <div>
-                        <label for="entry-wait-reason" class="block text-xs font-bold uppercase tracking-wider text-amber-700 mb-1.5">Venttatuntien selite</label>
-                        <textarea id="entry-wait-reason" rows="2" placeholder="Syy venttatunneille (esim. nosturi rikki, odoteltiin elementtikuormaa, kova tuuli)..."
-                            class="w-full rounded-xl border border-amber-200 bg-amber-50/40 px-3.5 py-2.5 text-sm text-slate-900 focus:bg-white focus:border-amber-400 focus:ring-2 focus:ring-amber-100 outline-none transition resize-y"></textarea>
+                    <!-- Venttatunnit (tunnit × henkilömäärä + oma selite) -->
+                    <div class="pt-4 border-t border-slate-100 space-y-2.5">
+                        <div class="flex items-center justify-between gap-2">
+                            <label for="entry-wait-hours" class="block text-xs font-bold uppercase tracking-wider text-amber-700">Venttatunnit</label>
+                            <span id="wait-total-badge" class="px-2 py-0.5 rounded-lg bg-slate-100 text-slate-700 text-xs font-bold">
+                                Yht. 0 h
+                            </span>
+                        </div>
+                        <div class="grid grid-cols-12 gap-2 items-center">
+                            <div class="col-span-7 relative">
+                                <input type="number" id="entry-wait-hours" min="0" step="0.25" inputmode="decimal" placeholder="Tunnit (esim. 1,5)"
+                                    oninput="updateWaitTotalPreview()"
+                                    class="w-full rounded-xl border border-slate-300 bg-slate-50 pl-3.5 pr-9 py-2.5 text-sm font-semibold text-slate-900 focus:bg-white focus:border-brand-500 focus:ring-2 focus:ring-brand-200 outline-none transition">
+                                <span class="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-500">h</span>
+                            </div>
+                            <div class="col-span-5 relative">
+                                <span class="absolute left-3 top-1/2 -translate-y-1/2 text-sm font-extrabold text-amber-600 select-none">×</span>
+                                <input type="number" id="entry-wait-people" min="1" step="1" inputmode="numeric" value="1"
+                                    oninput="handleWaitPeopleInput()" title="Montako henkilöä koskee (oletus työryhmän koko)"
+                                    class="w-full rounded-xl border border-amber-200 bg-amber-50/50 pl-7 pr-9 py-2.5 text-sm font-bold text-slate-900 focus:bg-white focus:border-brand-500 focus:ring-2 focus:ring-brand-200 outline-none transition">
+                                <span class="absolute right-2.5 top-1/2 -translate-y-1/2 text-[11px] font-bold text-slate-500">hlö</span>
+                            </div>
+                        </div>
+                        <p class="text-[11px] text-slate-400">Kerroin (×2, ×3...) täyttyy oletuksena työryhmän koosta ja sitä voi muuttaa vapaasti.</p>
+                        <div>
+                            <label for="entry-wait-reason" class="block text-[11px] font-bold uppercase tracking-wider text-amber-700 mb-1">Venttatuntien selite</label>
+                            <textarea id="entry-wait-reason" rows="2" placeholder="Syy venttatunneille (esim. nosturi rikki, odoteltiin elementtikuormaa)..."
+                                class="w-full rounded-xl border border-amber-200 bg-amber-50/40 px-3.5 py-2.5 text-sm text-slate-900 focus:bg-white focus:border-amber-400 focus:ring-2 focus:ring-amber-100 outline-none transition resize-y"></textarea>
+                        </div>
                     </div>
 
                     <!-- Muut työt / huomiot -->
-                    <div>
+                    <div class="pt-4 border-t border-slate-100">
                         <label for="entry-other" class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">Muut työt ja huomiot</label>
                         <textarea id="entry-other" rows="3" placeholder="Esim. listoitukset, tiivistykset, purkutyöt, puutteet tai muut huomiot..."
                             class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-2.5 text-sm text-slate-900 focus:bg-white focus:border-brand-500 focus:ring-2 focus:ring-brand-200 outline-none transition resize-y"></textarea>
@@ -456,7 +500,7 @@
                     <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
                     </svg>
-                    <input type="search" id="history-search" oninput="renderHistory()" placeholder="Hae päivämäärällä, linjalla, välillä, työryhmällä, venttaselitteellä..."
+                    <input type="search" id="history-search" oninput="renderHistory()" placeholder="Hae päivämäärällä, linjalla, välillä, työryhmällä, lisätöillä, ventalla..."
                         class="w-full rounded-xl border border-slate-200 bg-slate-50 pl-10 pr-4 py-2.5 text-sm text-slate-900 focus:bg-white focus:border-brand-500 outline-none transition">
                 </div>
             </div>
@@ -512,7 +556,7 @@
             </div>
 
             <!-- Tilastokortit (PVP-elementeissä neliömäärä m²) -->
-            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 no-print">
+            <div class="grid grid-cols-2 sm:grid-cols-5 gap-2.5 no-print">
                 <div class="bg-white rounded-2xl border border-slate-200 p-3.5 shadow-sm">
                     <div class="text-[11px] font-bold uppercase tracking-wider text-slate-500">PVP-elementit</div>
                     <div id="stat-total-area" class="text-xl sm:text-2xl font-extrabold text-emerald-700 mt-1">0 m²</div>
@@ -522,10 +566,14 @@
                     <div id="stat-total-cuts" class="text-xl sm:text-2xl font-extrabold text-slate-900 mt-1">0 m</div>
                 </div>
                 <div class="bg-white rounded-2xl border border-slate-200 p-3.5 shadow-sm">
+                    <div class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Lisätyöt</div>
+                    <div id="stat-total-extra" class="text-xl sm:text-2xl font-extrabold text-blue-600 mt-1">0 h</div>
+                </div>
+                <div class="bg-white rounded-2xl border border-slate-200 p-3.5 shadow-sm">
                     <div class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Ventta</div>
                     <div id="stat-total-wait" class="text-xl sm:text-2xl font-extrabold text-amber-600 mt-1">0 h</div>
                 </div>
-                <div class="bg-white rounded-2xl border border-slate-200 p-3.5 shadow-sm">
+                <div class="bg-white rounded-2xl border border-slate-200 p-3.5 shadow-sm col-span-2 sm:col-span-1">
                     <div class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Työpäiviä</div>
                     <div id="stat-total-days" class="text-xl sm:text-2xl font-extrabold text-slate-900 mt-1">0</div>
                 </div>
@@ -767,6 +815,8 @@
         let defaultElementHeightMm = 1200;
         let entries = [];
         let formCutItems = [];
+        let extraPeopleManuallyEdited = false;
+        let waitPeopleManuallyEdited = false;
         let pendingConfirmAction = null;
         let toastTimeout = null;
         let backupSyncInProgress = false;
@@ -1628,8 +1678,144 @@
             const last = sorted[0];
             if (last && last.crew) {
                 document.getElementById('entry-crew').value = last.crew;
+                syncPeopleMultipliersFromCrew(false);
                 showToast('Edellinen työryhmä täytetty');
             }
+        }
+
+        // ==========================================
+        // LISÄTYÖT & VENTTATUNNIT (TUNNIT × HLÖ)
+        // ==========================================
+        function countCrewSize(crewStr) {
+            const s = String(crewStr || '').trim();
+            if (!s) return 1;
+            const parts = s
+                .split(/(?:[,;+&/]|\s+ja\s+)/i)
+                .map((p) => p.trim())
+                .filter(Boolean);
+            return Math.max(1, parts.length);
+        }
+
+        function syncPeopleMultipliersFromCrew(force = false) {
+            const crewSize = String(countCrewSize(document.getElementById('entry-crew')?.value || ''));
+            if (force || !extraPeopleManuallyEdited) {
+                const extraPeopleEl = document.getElementById('entry-extra-people');
+                if (extraPeopleEl) extraPeopleEl.value = crewSize;
+            }
+            if (force || !waitPeopleManuallyEdited) {
+                const waitPeopleEl = document.getElementById('entry-wait-people');
+                if (waitPeopleEl) waitPeopleEl.value = crewSize;
+            }
+            updateExtraTotalPreview();
+            updateWaitTotalPreview();
+        }
+
+        function handleCrewInput() {
+            syncPeopleMultipliersFromCrew(false);
+        }
+
+        function handleExtraPeopleInput() {
+            const peopleEl = document.getElementById('entry-extra-people');
+            const crewSize = countCrewSize(document.getElementById('entry-crew')?.value || '');
+            const val = parseInt(peopleEl?.value, 10);
+            if (!peopleEl?.value) {
+                extraPeopleManuallyEdited = false;
+            } else {
+                extraPeopleManuallyEdited = (val !== crewSize);
+            }
+            updateExtraTotalPreview();
+        }
+
+        function handleWaitPeopleInput() {
+            const peopleEl = document.getElementById('entry-wait-people');
+            const crewSize = countCrewSize(document.getElementById('entry-crew')?.value || '');
+            const val = parseInt(peopleEl?.value, 10);
+            if (!peopleEl?.value) {
+                waitPeopleManuallyEdited = false;
+            } else {
+                waitPeopleManuallyEdited = (val !== crewSize);
+            }
+            updateWaitTotalPreview();
+        }
+
+        function updateExtraTotalPreview() {
+            const badge = document.getElementById('extra-total-badge');
+            if (!badge) return;
+            const peopleRaw = parseInt(document.getElementById('entry-extra-people')?.value, 10);
+            const people = (!Number.isNaN(peopleRaw) && peopleRaw > 0)
+                ? peopleRaw
+                : countCrewSize(document.getElementById('entry-crew')?.value || '');
+            const hoursPerPerson = parseFloat(document.getElementById('entry-extra-hours')?.value) || 0;
+            const total = Math.round(people * hoursPerPerson * 100) / 100;
+
+            if (hoursPerPerson > 0 && people > 1) {
+                badge.textContent = `${formatNum(hoursPerPerson, 2)} h × ${people} = ${formatNum(total, 2)} h`;
+                badge.className = 'px-2 py-0.5 rounded-lg bg-blue-100 border border-blue-300 text-blue-900 text-xs font-bold';
+            } else if (total > 0) {
+                badge.textContent = `Yht. ${formatNum(total, 2)} h`;
+                badge.className = 'px-2 py-0.5 rounded-lg bg-blue-100 border border-blue-300 text-blue-900 text-xs font-bold';
+            } else {
+                badge.textContent = 'Yht. 0 h';
+                badge.className = 'px-2 py-0.5 rounded-lg bg-slate-100 text-slate-700 text-xs font-bold';
+            }
+        }
+
+        function updateWaitTotalPreview() {
+            const badge = document.getElementById('wait-total-badge');
+            if (!badge) return;
+            const peopleRaw = parseInt(document.getElementById('entry-wait-people')?.value, 10);
+            const people = (!Number.isNaN(peopleRaw) && peopleRaw > 0)
+                ? peopleRaw
+                : countCrewSize(document.getElementById('entry-crew')?.value || '');
+            const hoursPerPerson = parseFloat(document.getElementById('entry-wait-hours')?.value) || 0;
+            const total = Math.round(people * hoursPerPerson * 100) / 100;
+
+            if (hoursPerPerson > 0 && people > 1) {
+                badge.textContent = `${formatNum(hoursPerPerson, 2)} h × ${people} = ${formatNum(total, 2)} h`;
+                badge.className = 'px-2 py-0.5 rounded-lg bg-amber-100 border border-amber-300 text-amber-900 text-xs font-bold';
+            } else if (total > 0) {
+                badge.textContent = `Yht. ${formatNum(total, 2)} h`;
+                badge.className = 'px-2 py-0.5 rounded-lg bg-amber-100 border border-amber-300 text-amber-900 text-xs font-bold';
+            } else {
+                badge.textContent = 'Yht. 0 h';
+                badge.className = 'px-2 py-0.5 rounded-lg bg-slate-100 text-slate-700 text-xs font-bold';
+            }
+        }
+
+        function getEntryExtraInfo(entry) {
+            const total = Number(entry?.extraHours) || 0;
+            const people = Number(entry?.extraPeople) > 0 ? Number(entry.extraPeople) : 1;
+            const hoursPerPerson = (entry?.extraHoursPerPerson !== undefined && entry?.extraHoursPerPerson !== null)
+                ? (Number(entry.extraHoursPerPerson) || 0)
+                : (people > 0 ? Math.round((total / people) * 100) / 100 : total);
+            return { people, hoursPerPerson, totalHours: total };
+        }
+
+        function getEntryWaitInfo(entry) {
+            const total = Number(entry?.waitHours) || 0;
+            const people = Number(entry?.waitPeople) > 0 ? Number(entry.waitPeople) : 1;
+            const hoursPerPerson = (entry?.waitHoursPerPerson !== undefined && entry?.waitHoursPerPerson !== null)
+                ? (Number(entry.waitHoursPerPerson) || 0)
+                : (people > 0 ? Math.round((total / people) * 100) / 100 : total);
+            return { people, hoursPerPerson, totalHours: total };
+        }
+
+        function formatHoursMultiplierText(people, hoursPerPerson, totalHours) {
+            if (totalHours <= 0) return '0 h';
+            if (people > 1 && hoursPerPerson > 0) {
+                return `${formatNum(hoursPerPerson, 2)} h × ${people} (${formatNum(totalHours, 2)} h)`;
+            }
+            return `${formatNum(totalHours, 2)} h`;
+        }
+
+        function formatEntryExtraText(entry) {
+            const { people, hoursPerPerson, totalHours } = getEntryExtraInfo(entry);
+            return formatHoursMultiplierText(people, hoursPerPerson, totalHours);
+        }
+
+        function formatEntryWaitText(entry) {
+            const { people, hoursPerPerson, totalHours } = getEntryWaitInfo(entry);
+            return formatHoursMultiplierText(people, hoursPerPerson, totalHours);
         }
 
         // ==========================================
@@ -1727,8 +1913,15 @@
             const cutInp = document.getElementById('entry-cut-input');
             if (cutInp) cutInp.value = '';
             renderCutItems();
+
+            extraPeopleManuallyEdited = false;
+            waitPeopleManuallyEdited = false;
+            document.getElementById('entry-extra-hours').value = '';
+            document.getElementById('entry-extra-reason').value = '';
             document.getElementById('entry-wait-hours').value = '';
             document.getElementById('entry-wait-reason').value = '';
+            syncPeopleMultipliersFromCrew(true);
+
             document.getElementById('entry-other').value = '';
 
             const container = document.getElementById('module-groups-container');
@@ -1754,14 +1947,25 @@
             const crew = (document.getElementById('entry-crew').value || '').trim() || 'Roope';
             const cutItems = getCurrentCutItemsWithPending();
             const cuts = Math.round(cutItems.reduce((sum, v) => sum + v, 0) * 1000) / 1000;
-            const waitHours = parseFloat(document.getElementById('entry-wait-hours').value) || 0;
+
+            const extraPeopleRaw = parseInt(document.getElementById('entry-extra-people').value, 10);
+            const extraPeople = (!Number.isNaN(extraPeopleRaw) && extraPeopleRaw > 0) ? extraPeopleRaw : countCrewSize(crew);
+            const extraHoursPerPerson = parseFloat(document.getElementById('entry-extra-hours').value) || 0;
+            const extraHours = Math.round(extraPeople * extraHoursPerPerson * 100) / 100;
+            const extraReason = (document.getElementById('entry-extra-reason').value || '').trim();
+
+            const waitPeopleRaw = parseInt(document.getElementById('entry-wait-people').value, 10);
+            const waitPeople = (!Number.isNaN(waitPeopleRaw) && waitPeopleRaw > 0) ? waitPeopleRaw : countCrewSize(crew);
+            const waitHoursPerPerson = parseFloat(document.getElementById('entry-wait-hours').value) || 0;
+            const waitHours = Math.round(waitPeople * waitHoursPerPerson * 100) / 100;
             const waitReason = (document.getElementById('entry-wait-reason').value || '').trim();
+
             const other = (document.getElementById('entry-other').value || '').trim();
             const elementGroups = collectFormElementGroups();
 
-            const hasAnyWork = elementGroups.length > 0 || cuts > 0 || waitHours > 0 || waitReason || other;
+            const hasAnyWork = elementGroups.length > 0 || cuts > 0 || extraHours > 0 || extraReason || waitHours > 0 || waitReason || other;
             if (!hasAnyWork) {
-                showToast('Kirjaa vähintään yksi elementti, sahaus, ventta tai muu työ', true);
+                showToast('Kirjaa vähintään yksi elementti, sahaus, lisätyö, ventta tai muu työ', true);
                 return;
             }
 
@@ -1772,6 +1976,12 @@
                 elementGroups,
                 cuts,
                 cutItems,
+                extraPeople,
+                extraHoursPerPerson,
+                extraHours,
+                extraReason,
+                waitPeople,
+                waitHoursPerPerson,
                 waitHours,
                 waitReason,
                 other,
@@ -1812,7 +2022,7 @@
 
             const filtered = q ? sorted.filter((e) => {
                 const parts = [
-                    e.date, formatDateFi(e.date), e.crew, e.waitReason, e.other,
+                    e.date, formatDateFi(e.date), e.crew, e.extraReason, e.waitReason, e.other,
                     ...(e.elementGroups || []).flatMap((g) => [
                         formatModuleDisplayLabel(g.module),
                         g.module,
@@ -1868,12 +2078,19 @@
 
                         <div class="flex flex-wrap gap-2 text-xs">
                             ${e.cuts > 0 ? `<span class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-800 font-semibold">Sahaus: ${formatNum(e.cuts, 2)} m${escapeHtml(cutBreakdown)}</span>` : ''}
-                            ${e.waitHours > 0 ? `<span class="px-2.5 py-1 rounded-lg bg-amber-100 text-amber-900 font-semibold">Ventta: ${formatNum(e.waitHours, 2)} h</span>` : ''}
+                            ${e.extraHours > 0 ? `<span class="px-2.5 py-1 rounded-lg bg-blue-100 text-blue-900 font-semibold">Lisätyöt: ${escapeHtml(formatEntryExtraText(e))}</span>` : ''}
+                            ${e.waitHours > 0 ? `<span class="px-2.5 py-1 rounded-lg bg-amber-100 text-amber-900 font-semibold">Ventta: ${escapeHtml(formatEntryWaitText(e))}</span>` : ''}
                         </div>
+
+                        ${e.extraReason ? `
+                            <div class="rounded-xl bg-blue-50 border border-blue-200 px-3 py-2 text-xs text-blue-950">
+                                <span class="font-bold">Lisätöiden selite:</span> ${escapeHtml(e.extraReason)}
+                            </div>
+                        ` : ''}
 
                         ${e.waitReason ? `
                             <div class="rounded-xl bg-amber-50 border border-amber-200 px-3 py-2 text-xs text-amber-950">
-                                <span class="font-bold">Venttaselite:</span> ${escapeHtml(e.waitReason)}
+                                <span class="font-bold">Venttatuntien selite:</span> ${escapeHtml(e.waitReason)}
                             </div>
                         ` : ''}
 
@@ -1904,8 +2121,37 @@
             const cutInp = document.getElementById('entry-cut-input');
             if (cutInp) cutInp.value = '';
             renderCutItems();
-            document.getElementById('entry-wait-hours').value = entry.waitHours > 0 ? String(entry.waitHours) : '';
+
+            const crewSize = countCrewSize(entry.crew || 'Roope');
+
+            const extraInfo = getEntryExtraInfo(entry);
+            const extraPeopleEl = document.getElementById('entry-extra-people');
+            if (extraInfo.totalHours > 0) {
+                if (extraPeopleEl) extraPeopleEl.value = String(extraInfo.people);
+                document.getElementById('entry-extra-hours').value = String(extraInfo.hoursPerPerson);
+                extraPeopleManuallyEdited = (extraInfo.people !== crewSize);
+            } else {
+                if (extraPeopleEl) extraPeopleEl.value = String(crewSize);
+                document.getElementById('entry-extra-hours').value = '';
+                extraPeopleManuallyEdited = false;
+            }
+            updateExtraTotalPreview();
+            document.getElementById('entry-extra-reason').value = entry.extraReason || '';
+
+            const waitInfo = getEntryWaitInfo(entry);
+            const waitPeopleEl = document.getElementById('entry-wait-people');
+            if (waitInfo.totalHours > 0) {
+                if (waitPeopleEl) waitPeopleEl.value = String(waitInfo.people);
+                document.getElementById('entry-wait-hours').value = String(waitInfo.hoursPerPerson);
+                waitPeopleManuallyEdited = (waitInfo.people !== crewSize);
+            } else {
+                if (waitPeopleEl) waitPeopleEl.value = String(crewSize);
+                document.getElementById('entry-wait-hours').value = '';
+                waitPeopleManuallyEdited = false;
+            }
+            updateWaitTotalPreview();
             document.getElementById('entry-wait-reason').value = entry.waitReason || '';
+
             document.getElementById('entry-other').value = entry.other || '';
 
             const container = document.getElementById('module-groups-container');
@@ -1993,12 +2239,14 @@
 
             let totalArea = 0;
             let totalCuts = 0;
+            let totalExtra = 0;
             let totalWait = 0;
             const uniqueDays = new Set();
 
             filtered.forEach((e) => {
                 totalArea += computeEntryAreaSqm(e);
                 totalCuts += Number(e.cuts) || 0;
+                totalExtra += Number(e.extraHours) || 0;
                 totalWait += Number(e.waitHours) || 0;
                 if (e.date) uniqueDays.add(e.date);
             });
@@ -2008,6 +2256,8 @@
             if (areaEl) areaEl.textContent = `${formatNum(totalArea, 1)} m²`;
             const cutsEl = document.getElementById('stat-total-cuts');
             if (cutsEl) cutsEl.textContent = `${formatNum(totalCuts, 2)} m`;
+            const extraEl = document.getElementById('stat-total-extra');
+            if (extraEl) extraEl.textContent = `${formatNum(totalExtra, 2)} h`;
             const waitEl = document.getElementById('stat-total-wait');
             if (waitEl) waitEl.textContent = `${formatNum(totalWait, 2)} h`;
             const daysEl = document.getElementById('stat-total-days');
@@ -2021,6 +2271,7 @@
             lines.push(`YHTEENSÄ (${uniqueDays.size} työpäivää):`);
             lines.push(`- PVP-elementit: ${formatNum(totalArea, 1)} m²`);
             if (totalCuts > 0) lines.push(`- Sahaus: ${formatNum(totalCuts, 2)} m`);
+            if (totalExtra > 0) lines.push(`- Lisätyöt: ${formatNum(totalExtra, 2)} h`);
             if (totalWait > 0) lines.push(`- Venttatunnit: ${formatNum(totalWait, 2)} h`);
             lines.push('========================================');
 
@@ -2055,9 +2306,13 @@
                         if (e.cuts > 0) {
                             lines.push(`  - Sahaus: ${formatNum(e.cuts, 2)} m`);
                         }
+                        if (e.extraHours > 0 || e.extraReason) {
+                            const extraStr = formatEntryExtraText(e);
+                            lines.push(`  - Lisätyöt: ${extraStr}${e.extraReason ? ` (${e.extraReason})` : ''}`);
+                        }
                         if (e.waitHours > 0 || e.waitReason) {
-                            const waitStr = e.waitHours > 0 ? `${formatNum(e.waitHours, 2)} h` : '0 h';
-                            lines.push(`  - Ventta: ${waitStr}${e.waitReason ? ` (${e.waitReason})` : ''}`);
+                            const waitStr = formatEntryWaitText(e);
+                            lines.push(`  - Venttatunnit: ${waitStr}${e.waitReason ? ` (${e.waitReason})` : ''}`);
                         }
                         if (e.other) {
                             lines.push(`  - Muut työt: ${e.other}`);
@@ -2966,3 +3221,4 @@
     </script>
 </body>
 </html>
+```
